@@ -386,6 +386,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 ```
 
+`secrets.GITHUB_TOKEN` maak je **niet** zelf aan: GitHub zet hem automatisch klaar bij elke job
 Vergeet je `packages: write`: `denied: permission_denied: write_package`
 
 ---
