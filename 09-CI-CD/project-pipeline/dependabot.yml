@@ -1,0 +1,12 @@
+# Kopieer naar .github/dependabot.yml in je repository.
+# Dependabot opent elke maand een pull request als er een nieuwe versie is van een action,
+# en past zowel de commit-hash als het versiecommentaar aan.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]     # alle updates samen in één PR

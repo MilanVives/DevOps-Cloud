@@ -1,0 +1,7 @@
+graph LR
+    D["Developer<br/>git push main"] --> G["GitHub<br/>repository"]
+    G -->|"start workflow"| R["Runner<br/>(VM van GitHub)"]
+    R -->|"1. docker build"| R
+    R -->|"2. docker push"| H["GHCR<br/>ghcr.io/org/repo/backend:sha"]
+    R -->|"3. helm upgrade"| K["Kubernetes-cluster<br/>(cloud)"]
+    K -->|"4. image pull"| H

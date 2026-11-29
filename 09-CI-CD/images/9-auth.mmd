@@ -1,0 +1,4 @@
+graph LR
+    R["GitHub Actions<br/>runner"] -->|"GITHUB_TOKEN<br/>(automatisch)"| H["GHCR"]
+    R -->|"secret KUBECONFIG"| K["Kubernetes API"]
+    K -->|"imagePullSecret<br/>(PAT read:packages)"| H

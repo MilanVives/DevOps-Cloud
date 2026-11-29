@@ -1,0 +1,164 @@
+# Voorbeeldpipeline voor de eindopdracht.
+# Kopieer naar .github/workflows/deploy.yml in je repository.
+#
+# Bij elke push naar main:
+#   1. frontend- en backend-image bouwen (parallel) en pushen naar GHCR met als tag de commit-hash
+#   2. deployen naar namespace "test" met Helm, en controleren dat de app antwoordt
+#   3. deployen naar namespace "prod"
+#
+# Eenmalig vooraf instellen: zie README.md in deze map.
+#
+# Elke action staat vast op een commit-hash (met de versie als commentaar): een tag kan verplaatst
+# worden, een hash niet. Dependabot houdt de hashes up-to-date (zie dependabot.yml).
+
+name: Build en deploy
+
+on:
+  push:
+    branches: [main]
+    # Enkel starten als er iets wijzigt dat in de cluster terechtkomt (spaart Actions-minuten).
+    paths:
+      - "frontend/**"
+      - "backend/**"
+      - "helm/**"
+      - ".github/workflows/deploy.yml"
+  # Knop "Run workflow" in het tabblad Actions.
+  workflow_dispatch:
+
+# Geen concurrency op workflowniveau: die zou ook een lopende deploy kunnen afbreken.
+# In de plaats daarvan per job (zie hieronder):
+#   build  -> een nieuwere push ANNULEERT de lopende build (oude code hoeft niet meer gebouwd te worden)
+#   deploy -> een nieuwere push WACHT tot de lopende deploy klaar is (helm nooit halverwege onderbreken)
+
+# Wat de automatische GITHUB_TOKEN mag: code lezen en images pushen naar GHCR.
+permissions:
+  contents: read
+  packages: write
+
+env:
+  HELM_VERSION: v4.3.2
+  RELEASE: app
+  CHART: ./helm/app
+
+jobs:
+  build:
+    name: Build ${{ matrix.service }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Nieuwere push op dezelfde branch? Dan stopt deze build meteen.
+    concurrency:
+      group: build-${{ github.ref }}-${{ matrix.service }}
+      cancel-in-progress: true
+    strategy:
+      matrix:
+        service: [frontend, backend]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # GHCR aanvaardt enkel kleine letters, en "VivesMDima/..." heeft hoofdletters.
+      - name: Imagenaam bepalen
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}/${{ matrix.service }}" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Inloggen op GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build en push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ./${{ matrix.service }}
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:latest
+          # Koppelt het package aan deze repository (rechten en zichtbaarheid van de repo).
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          # Eigen cache per service, anders overschrijven frontend en backend elkaars cache.
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,scope=${{ matrix.service }},mode=max
+
+  deploy-test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Nooit twee deploys tegelijk naar test. Wachten er meerdere? Dan blijft enkel de nieuwste over.
+    concurrency:
+      group: deploy-test
+      cancel-in-progress: false
+    environment:
+      name: test
+      url: ${{ vars.APP_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+        with:
+          version: ${{ env.HELM_VERSION }}
+
+      # De kubeconfig staat als secret in de environment, nooit in de repository.
+      - name: Kubeconfig
+        env:
+          KUBECONFIG_DATA: ${{ secrets.KUBECONFIG }}
+        run: |
+          mkdir -p ~/.kube
+          echo "$KUBECONFIG_DATA" > ~/.kube/config
+          chmod 600 ~/.kube/config
+          kubectl get nodes
+
+      - name: Helm upgrade (test)
+        run: |
+          IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}
+          helm upgrade --install "$RELEASE" "$CHART" \
+            --namespace test --create-namespace \
+            -f "$CHART/values-test.yaml" \
+            --set images.frontend="$IMAGE/frontend:$GITHUB_SHA" \
+            --set images.backend="$IMAGE/backend:$GITHUB_SHA" \
+            --wait --timeout 5m --rollback-on-failure
+
+      - name: Smoke test
+        if: vars.APP_URL != ''
+        run: curl -fsS --retry 5 --retry-delay 5 --retry-all-errors "${{ vars.APP_URL }}/nodeinfo"
+
+  deploy-prod:
+    needs: deploy-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: deploy-prod
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: ${{ vars.APP_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+        with:
+          version: ${{ env.HELM_VERSION }}
+
+      - name: Kubeconfig
+        env:
+          KUBECONFIG_DATA: ${{ secrets.KUBECONFIG }}
+        run: |
+          mkdir -p ~/.kube
+          echo "$KUBECONFIG_DATA" > ~/.kube/config
+          chmod 600 ~/.kube/config
+
+      - name: Helm upgrade (prod)
+        run: |
+          IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}
+          helm upgrade --install "$RELEASE" "$CHART" \
+            --namespace prod --create-namespace \
+            -f "$CHART/values-prod.yaml" \
+            --set images.frontend="$IMAGE/frontend:$GITHUB_SHA" \
+            --set images.backend="$IMAGE/backend:$GITHUB_SHA" \
+            --wait --timeout 5m --rollback-on-failure
+
+      - name: Smoke test
+        if: vars.APP_URL != ''
+        run: curl -fsS --retry 5 --retry-delay 5 --retry-all-errors "${{ vars.APP_URL }}/nodeinfo"

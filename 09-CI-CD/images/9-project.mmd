@@ -1,0 +1,6 @@
+graph LR
+    P["push naar main<br/>frontend/** backend/** helm/**"] --> B1["build frontend<br/>push :sha"]
+    P --> B2["build backend<br/>push :sha"]
+    B1 --> T["deploy-test<br/>helm upgrade -n test"]
+    B2 --> T
+    T -->|"smoke test OK"| PR["deploy-prod<br/>helm upgrade -n prod"]

@@ -161,38 +161,20 @@ Dit vak wordt gebruikt voor twee klasgroepen, elk met hun eigen evaluatie:
 
 ## [Les 9 – CI/CD](09-CI-CD/)
 
+- [Slides](09-CI-CD/cicd-slides.md) - Marp-slidedeck versie voor in de les
 - [GitHub Actions Basics](09-CI-CD/github-actions.md) - GitHub Actions fundamentals en workflow syntax
-- [Complete Pipeline Example](09-CI-CD/Example-Pipeline.md) - GitHub Actions CI/CD voor frontend/backend deployment
-- [GitHub Container Registry (GHCR)](09-CI-CD/ga-with-ghcr.md) - Container images automatisch pushen naar GHCR
+- [GitHub Container Registry (GHCR)](09-CI-CD/ga-with-ghcr.md) - Container images automatisch pushen naar GHCR met `GITHUB_TOKEN`
+- [Projectpipeline (advanced)](09-CI-CD/project-pipeline/) - Bij elke push: images bouwen, pushen naar GHCR en met Helm deployen naar test en prod in je cluster
+- [Complete Pipeline Example](09-CI-CD/Example-Pipeline.md) - Docker Hub + deploy via SSH naar een server met Docker Compose
+- Voorbeelden: [containerizedapp](09-CI-CD/containerizedapp/) met [publish-image.yml](09-CI-CD/containerizedapp/publish-image.yml)
 - **Onderwerpen:**
-  - **GitHub Actions Fundamentals:**
-    - Workflow syntax en triggers (push, pull_request, schedule)
-    - Jobs, steps en actions marketplace
-    - Environment variables en secrets management
-    - Matrix builds voor multi-platform testing
-    - Artifact sharing tussen jobs
-  - **Complete CI/CD Pipeline:**
-    - Docker image building en versioning strategieën
-    - Docker Hub registry management en authentication
-    - Automated deployment naar production servers via SSH
-    - SSH key configuratie en GitHub secrets setup
-    - Zero-downtime deployments met docker compose
-    - Environment-specific configurations
-  - **GitHub Container Registry (GHCR):**
-    - Personal Access Token (PAT) configuratie voor GHCR
-    - Docker login naar ghcr.io en image naming conventions
-    - Container images bouwen en pushen naar GHCR
-    - GitHub Actions workflow voor automatische GHCR deployments
-    - Package visibility management (public/private)
-    - Troubleshooting GHCR authentication en build errors
-  - **Advanced CI/CD Concepts:**
-    - GitOps principes en workflow patterns
-    - ArgoCD voor declaratieve Kubernetes deployments
-    - Flux voor continuous delivery automation
-    - Infrastructure as Code in CI/CD pipelines
-    - Multi-environment deployment strategieën (dev, staging, prod)
-    - Canary deployments en blue-green deployment patterns
-    - Rollback strategieën en disaster recovery
+  - Workflows, events, jobs, steps, runners; triggers met `paths`-filter
+  - Secrets, variables, `GITHUB_TOKEN` en environments (test/production)
+  - Images bouwen en pushen: Docker Hub en GHCR, naamgeving, PAT vs `GITHUB_TOKEN`
+  - Taggen met de commit-hash, build-cache (`type=gha`), amd64 vs arm64
+  - Deployen naar Kubernetes: kubeconfig als secret, imagePullSecret, `helm upgrade --install --wait --rollback-on-failure`
+  - Zuinig met Actions-minuten: hoe minuten geteld worden, `paths`/`[skip ci]`, `concurrency` (builds annuleren, deploys laten wachten), snel falen, één keer bouwen en promoveren, geen QEMU multi-arch, lokaal testen
+  - Verder: tests in de pipeline, least privilege, GitOps (Argo CD, Flux)
 
 ## [Les 10 – Service Mesh & Microservices](10-Service-Mesh-and-Microservices/)
 

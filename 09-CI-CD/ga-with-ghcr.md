@@ -351,28 +351,19 @@ containerizedapp/
 └── script.sh
 ```
 
-### 5.3 GitHub Secret Configureren
+### 5.3 Geen secret nodig: `GITHUB_TOKEN`
 
-We moeten de PAT token als secret toevoegen aan de repository.
+In een workflow hoef je **geen** PAT als secret toe te voegen. GitHub maakt bij elke run automatisch een
+`GITHUB_TOKEN` aan, die vervalt zodra de job klaar is. Met `permissions: packages: write` in de workflow mag die
+token pushen naar GHCR.
 
-**Stap 1: Navigeer naar Repository Settings**
+| | PAT (classic) | `GITHUB_TOKEN` |
+|---|---|---|
+| Waar | lokaal (`docker login`), in de cluster (imagePullSecret) | enkel in GitHub Actions |
+| Aanmaken | zelf, in Developer settings | automatisch, per run |
+| Verloopt | op de datum die jij kiest | na de job |
 
-Ga naar je repository op GitHub:
-- Klik op **Settings** (rechtsboven)
-- Klik links op **Secrets and variables** → **Actions**
-- Klik op **New repository secret**
-
-![Repository Secret](../images/secret.png)
-
-**Stap 2: Secret Aanmaken**
-
-- **Name**: `GH_PAT` (gebruik hoofdletters!)
-- **Secret**: Plak je Personal Access Token (van stap 1.5)
-- Klik op **Add secret**
-
-**⚠️ Belangrijk**: 
-- De naam moet EXACT `GH_PAT` zijn (hoofdletters)
-- Je kunt de secret na het opslaan niet meer zien, alleen vervangen
+Je PAT uit stap 1 gebruik je dus enkel lokaal, en later voor de cluster om private images te pullen.
 
 ### 5.4 GitHub Actions Workflow Maken
 
@@ -408,20 +399,20 @@ jobs:
     steps:
       # Stap 1: Checkout code
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Stap 2: Login naar GHCR
       - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
-          password: ${{ secrets.GH_PAT }}
+          password: ${{ secrets.GITHUB_TOKEN }}   # automatisch, geen PAT nodig
 
       # Stap 3: Extract metadata (tags, labels)
       - name: Extract metadata for Docker
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
@@ -434,11 +425,12 @@ jobs:
 
       # Stap 4: Set up Docker Buildx
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       # Stap 5: Build en Push image
       - name: Build and push Docker image
-        uses: docker/build-push-action@v5
+        id: build
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: ./Dockerfile
@@ -564,14 +556,14 @@ Error: denied: permission_denied: write_package
 ```
 
 **Oplossing:**
-1. Check of `GH_PAT` secret correct is aangemaakt
-2. Verify PAT heeft `write:packages` permissie
-3. Check `permissions` in workflow file:
+1. Check `permissions` in de workflow (meest voorkomende oorzaak):
    ```yaml
    permissions:
      contents: read
      packages: write
    ```
+2. Bestond het package al (bv. eerst lokaal gepusht)? Dan is het niet gekoppeld aan de repository:
+   Package settings → **Manage Actions access** → voeg de repository toe met rol *Write*.
 
 ### Probleem 2: Image Naam Incorrect
 
@@ -604,14 +596,16 @@ ls -la .github/workflows/
 
 ### Probleem 4: PAT Expired
 
-**Error:**
+**Error** (lokaal bij `docker login`, of `ImagePullBackOff` in de cluster):
 ```
 Error: Bad credentials
 ```
 
 **Oplossing:**
 1. Genereer nieuwe PAT (stap 1)
-2. Update `GH_PAT` secret in repository settings
+2. Opnieuw `docker login ghcr.io`, en/of de imagePullSecret in de cluster opnieuw aanmaken
+
+In GitHub Actions kan dit niet gebeuren: `GITHUB_TOKEN` is per run nieuw.
 
 ---
 
@@ -689,7 +683,7 @@ ENTRYPOINT ["./script.sh"]
 **GitHub Actions Cache:**
 ```yaml
 - name: Build and push
-  uses: docker/build-push-action@v5
+  uses: docker/build-push-action@v7
   with:
     cache-from: type=gha
     cache-to: type=gha,mode=max
@@ -710,10 +704,10 @@ Build voor verschillende platformen:
 
 ```yaml
 - name: Set up QEMU
-  uses: docker/setup-qemu-action@v3
+  uses: docker/setup-qemu-action@v4
 
 - name: Build multi-arch
-  uses: docker/build-push-action@v5
+  uses: docker/build-push-action@v7
   with:
     platforms: linux/amd64,linux/arm64
     push: true

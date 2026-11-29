@@ -1,5 +1,7 @@
 # GitHub Actions CI/CD Tutorial
 
+> Slides voor in de les: [cicd-slides.md](cicd-slides.md) · Pipeline voor de eindopdracht (GHCR + Helm naar je cluster): [project-pipeline/](project-pipeline/)
+
 ## Inhoudstafel
 
 1. [Inleiding tot CI/CD](#inleiding-tot-cicd)
@@ -31,7 +33,7 @@ GitHub Actions is de native CI/CD oplossing van GitHub:
 - **Geïntegreerd**: Direct in je repository
 - **Krachtig**: YAML-based workflows
 - **Flexibel**: Ondersteunt alle platforms
-- **Gratis**: 2000 minuten per maand voor public repos
+- **Gratis**: onbeperkt voor public repos; private repos hebben een maandelijks aantal minuten (in onze organisatie gedeeld door alle studenten)
 
 ---
 
@@ -64,7 +66,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Run tests
         run: echo "Running tests..."
@@ -90,7 +92,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: npm test
 
   deploy:
@@ -126,7 +128,7 @@ In je GitHub repository:
 
 ```yaml
 - name: Login to Docker Hub
-  uses: docker/login-action@v3
+  uses: docker/login-action@v4
   with:
     username: ${{ secrets.DOCKER_HUB_USERNAME }}
     password: ${{ secrets.DOCKER_HUB_ACCESS_TOKEN }}
@@ -151,19 +153,19 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Login to Docker Hub
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKER_HUB_USERNAME }}
           password: ${{ secrets.DOCKER_HUB_ACCESS_TOKEN }}
 
       - name: Build and push Docker image
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: ./Dockerfile
@@ -177,7 +179,7 @@ jobs:
 
 ```yaml
 - name: Build and push Docker image
-  uses: docker/build-push-action@v5
+  uses: docker/build-push-action@v7
   with:
     context: .
     platforms: linux/amd64,linux/arm64
@@ -192,7 +194,7 @@ jobs:
 ```yaml
 - name: Extract metadata
   id: meta
-  uses: docker/metadata-action@v5
+  uses: docker/metadata-action@v6
   with:
     images: ${{ secrets.DOCKER_HUB_USERNAME }}/myapp
     tags: |
@@ -202,7 +204,7 @@ jobs:
       type=raw,value=latest,enable={{is_default_branch}}
 
 - name: Build and push
-  uses: docker/build-push-action@v5
+  uses: docker/build-push-action@v7
   with:
     context: .
     push: true
@@ -263,7 +265,7 @@ deploy-compose:
 
   steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Deploy with Docker Compose
       uses: appleboy/ssh-action@v1.0.0
@@ -321,10 +323,10 @@ deploy-to-k8s:
 
   steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Configure kubectl
-      uses: azure/k8s-set-context@v3
+      uses: azure/k8s-set-context@v5
       with:
         method: kubeconfig
         kubeconfig: ${{ secrets.KUBE_CONFIG }}
@@ -350,18 +352,18 @@ deploy-with-helm:
 
   steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Configure kubectl
-      uses: azure/k8s-set-context@v3
+      uses: azure/k8s-set-context@v5
       with:
         method: kubeconfig
         kubeconfig: ${{ secrets.KUBE_CONFIG }}
 
     - name: Install Helm
-      uses: azure/setup-helm@v3
+      uses: azure/setup-helm@v5
       with:
-        version: "v3.12.0"
+        version: "v4.3.2"
 
     - name: Deploy with Helm
       run: |
@@ -384,7 +386,7 @@ update-gitops-repo:
 
   steps:
     - name: Checkout GitOps repo
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         repository: myorg/gitops-repo
         token: ${{ secrets.GITOPS_TOKEN }}
@@ -421,7 +423,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Run tests
         run: |
           npm install
@@ -437,19 +439,19 @@ jobs:
       image-tag: ${{ steps.meta.outputs.tags }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Login to Docker Hub
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKER_HUB_USERNAME }}
           password: ${{ secrets.DOCKER_HUB_ACCESS_TOKEN }}
 
       - name: Extract metadata
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ${{ secrets.DOCKER_HUB_USERNAME }}/myapp
           tags: |
@@ -458,7 +460,7 @@ jobs:
             type=raw,value=latest,enable={{is_default_branch}}
 
       - name: Build and push
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v7
         with:
           context: .
           push: true
@@ -493,7 +495,7 @@ jobs:
 security-scan:
   runs-on: ubuntu-latest
   steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
     - name: Run Trivy vulnerability scanner
       uses: aquasecurity/trivy-action@master
@@ -503,7 +505,7 @@ security-scan:
         output: "trivy-results.sarif"
 
     - name: Upload Trivy scan results
-      uses: github/codeql-action/upload-sarif@v2
+      uses: github/codeql-action/upload-sarif@v4
       with:
         sarif_file: "trivy-results.sarif"
 ```
@@ -515,13 +517,13 @@ test-matrix:
   runs-on: ubuntu-latest
   strategy:
     matrix:
-      node-version: [16, 18, 20]
+      node-version: [20, 22, 24]
       os: [ubuntu-latest, windows-latest, macos-latest]
 
   steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Setup Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@v7
       with:
         node-version: ${{ matrix.node-version }}
     - run: npm test
@@ -541,7 +543,7 @@ test-matrix:
 ```yaml
 # Voorbeeld: Beveiligde workflow
 - name: Login to registry
-  uses: docker/login-action@v3
+  uses: docker/login-action@v4
   with:
     username: ${{ secrets.REGISTRY_USERNAME }}
     password: ${{ secrets.REGISTRY_PASSWORD }}
@@ -561,7 +563,7 @@ test-matrix:
 ```yaml
 # Cache dependencies
 - name: Cache Docker layers
-  uses: actions/cache@v3
+  uses: actions/cache@v6
   with:
     path: /tmp/.buildx-cache
     key: ${{ runner.os }}-buildx-${{ github.sha }}
@@ -622,7 +624,7 @@ on:
     branches: [main]
 
 env:
-  NODE_VERSION: "18"
+  NODE_VERSION: "24"
   REGISTRY: docker.io
   IMAGE_NAME: myusername/myapp
 
@@ -630,10 +632,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
@@ -647,7 +649,7 @@ jobs:
           npm run test:integration
 
       - name: Upload coverage
-        uses: codecov/codecov-action@v3
+        uses: codecov/codecov-action@v7
 
   build-and-push:
     needs: test
@@ -655,13 +657,13 @@ jobs:
     if: github.event_name == 'push'
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Login to Docker Hub
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ secrets.DOCKER_HUB_USERNAME }}
@@ -669,7 +671,7 @@ jobs:
 
       - name: Extract metadata
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
@@ -678,7 +680,7 @@ jobs:
             type=raw,value=latest,enable={{is_default_branch}}
 
       - name: Build and push Docker image
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v7
         with:
           context: .
           platforms: linux/amd64,linux/arm64
