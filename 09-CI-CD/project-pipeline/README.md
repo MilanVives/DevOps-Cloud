@@ -101,6 +101,23 @@ kubectl get deploy -n test -o wide     # IMAGES-kolom: ...:<commit-hash>
 
 ---
 
+## Concurrency: builds annuleren, deploys laten wachten
+
+Pushen er snel na elkaar meerdere commits, dan regelt `concurrency` per job wat er gebeurt:
+
+- **build** (`cancel-in-progress: true`): een nieuwere push stopt de lopende build. Oude code bouwen is verspilde tijd.
+- **deploy-test / deploy-prod** (`cancel-in-progress: false`): een lopende `helm upgrade` wordt nooit onderbroken.
+  Afgebroken laat hij de release achter als `pending-upgrade`, en de volgende deploy faalt dan met
+  `another operation (install/upgrade/rollback) is in progress`.
+
+Per group laat GitHub maximaal één run lopen en één run wachten. Komt er nog een bij, dan vervangt die de wachtende.
+Na de lopende deploy gaat dus meteen de nieuwste versie live, en tussenliggende versies worden overgeslagen.
+Een group geldt per repository.
+
+Toch een vastgelopen release? `helm history app -n test`, daarna `helm rollback app -n test`.
+
+---
+
 ## Actions vastgezet op een commit-hash
 
 In `deploy.yml` staat elke action op een commit-hash, met de versie als commentaar

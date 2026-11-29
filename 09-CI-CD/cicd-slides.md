@@ -958,6 +958,27 @@ Toch vast? `helm history app -n test` en `helm rollback app -n test`
 
 ---
 
+## De wachtrij: één bezig, één wachtend
+
+<style scoped>section { font-size: 25px; } pre { font-size: 0.72em; }</style>
+
+Per `group` laat GitHub **max. één run lopen en één run wachten**. Een nieuwere wachtende vervangt de oudere
+
+```
+deploy-test, cancel-in-progress: false
+
+10:00  run A  deploy start                   [bezig: A]  [wacht: -]
+10:01  run B  klaar met build, wil deployen  [bezig: A]  [wacht: B]
+10:02  run C  klaar met build, wil deployen  [bezig: A]  [wacht: C]   ← B geannuleerd
+10:03  run A  klaar                          [bezig: C]  [wacht: -]   ← C deployt, B nooit
+```
+
+- A wordt **nooit** onderbroken, en daarna gaat meteen de **nieuwste** versie live
+- B overslaan is geen verlies: C bevat de code van B al
+- Een `group` geldt per **repository**: je blokkeert nooit de pipeline van iemand anders
+
+---
+
 ## Concurrency per job
 
 <style scoped>pre { font-size: 0.66em; }</style>
