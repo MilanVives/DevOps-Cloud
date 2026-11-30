@@ -8,7 +8,7 @@
 
 Met AI-tools (ChatGPT, Copilot, Claude, …) is het vandaag erg eenvoudig om een volledig werkend project te laten genereren zonder de onderliggende concepten te begrijpen. Een perfect ogende `docker-compose.yml` of een correct draaiende deployment zegt niets over of de student weet **wat** hij/zij heeft opgeleverd en **waarom** het zo werkt.
 
-Daarom wordt **niet elke PE afzonderlijk mondeling verdedigd** — enkel het volledige eindproject (zie ECTS-fiche, 80% van het eindcijfer: cloud deployment, documentatie en **mondelinge verdediging**, zie [Final Assessment](3-Final-Assessment.md)) wordt aan het einde van het semester, tijdens de examenperiode, één keer individueel mondeling verdedigd. PE1 en PE1 worden dus niet apart verdedigd. Een technisch perfect eindproject dat de student niet kan uitleggen, of waarbij de student de meest basale commando's niet kent, **kan niet slagen** — ongeacht de kwaliteit van de code.
+Daarom wordt **niet elke PE afzonderlijk mondeling verdedigd** — enkel het volledige eindproject (zie ECTS-fiche, 80% van het eindcijfer: cloud deployment, documentatie en **mondelinge verdediging**, zie [Final Assessment](3-Final-Assessment.md)) wordt aan het einde van het semester, tijdens de examenperiode, één keer individueel mondeling verdedigd. PE1 en PE2 worden dus niet apart verdedigd. Een technisch perfect eindproject dat de student niet kan uitleggen, of waarbij de student de meest basale commando's niet kent, **kan niet slagen** — ongeacht de kwaliteit van de code.
 
 ---
 
@@ -76,7 +76,7 @@ Onderstaande vragen zijn generieke voorbeeldvragen en niet limitatief.
 - Waarom staat deze service niet rechtstreeks open naar buiten?
 - Waarom gebruik je deze specifieke environment variables tussen backend en database?
 - Wat zou er gebeuren als je het netwerk uit je compose-bestand verwijdert?
-- Waarom deze naamgevingsconventie voor je Docker Hub images?
+- Waarom deze naamgevingsconventie voor je images: op Docker Hub (PE1/PE2) en op GHCR (`ghcr.io/<owner>/<repo>/<service>`, eindopdracht)?
 
 **Basisbegrippen**
 
@@ -87,6 +87,8 @@ Onderstaande vragen zijn generieke voorbeeldvragen en niet limitatief.
 - Wat is het verschil tussen een Kubernetes Deployment en een Service?
 - Wat doet een Helm chart dat losse manifests niet doen?
 - Wat controleert je CI/CD pipeline, en wat gebeurt er bij een falende build?
+- Hoe logt je pipeline in op GHCR zonder dat je zelf een token aanmaakt, en hoe haalt je cluster een private image op?
+- Waarom deploy je met de commit-hash als tag en niet met `latest`?
 - Waarom gebruik je een Cloudflare tunnel in plaats van de poort rechtstreeks open te zetten?
 
 **Troubleshooting (Docent breekt iets)**
@@ -95,6 +97,7 @@ Onderstaande vragen zijn generieke voorbeeldvragen en niet limitatief.
 - (Docent stopt een service/pod) "De frontend geeft een fout — diagnosticeer het probleem."
 - (Docent wijzigt een poort-mapping) "Je kan de applicatie niet meer bereiken in de browser — los het op."
 - (Docent wijzigt een Helm-value of secret) "Je productie-omgeving werkt niet meer — zoek uit waarom en herstel het."
+- (Docent verwijdert het `ghcr-pull`-Secret en herstart een pod) "De pod komt niet meer op — zoek uit waarom."
 - (Docent stopt de monitoring-stack) "Je Grafana-dashboard toont geen data meer — waar zou je beginnen zoeken?"
 
 ---

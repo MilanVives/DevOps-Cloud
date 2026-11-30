@@ -82,7 +82,7 @@ Volg onderstaande stappen in volgorde. Elke stap bouwt verder op de vorige.
 
 ### Stap 3 — Deploy je applicatie naar het cluster
 
-- Gebruik je Docker images uit PE1 en een officiële database-image. Images uit je pipeline push je bij voorkeur naar **GHCR** (`ghcr.io`, zie [Les 9](../../09-CI-CD/)); Docker Hub mag ook.
+- Gebruik je applicatie uit PE1 en een officiële database-image. Je eigen images staan voor de eindopdracht op **GHCR** (`ghcr.io/<owner>/<repo>/<service>`, zie [Les 9](../../09-CI-CD/)), niet meer op Docker Hub. De cluster haalt ze op met een `imagePullSecret`.
 - Bouw verder op je manifests uit PE2.
 - Test dat de drie services in de cloud met elkaar communiceren.
 
@@ -120,7 +120,7 @@ In beide gevallen: geen rechtstreeks opengezette NodePorts, en de applicatie is 
 
 ### Stap 9 — Automatiseer met een CI/CD pipeline
 
-- Bouw een GitHub Actions workflow (`.github/workflows/deploy.yml`) die bij een push naar `main` automatisch **build + push + deploy** uitvoert naar de juiste omgeving.
+- Bouw een GitHub Actions workflow (`.github/workflows/deploy.yml`) die bij een push naar `main` automatisch **build + push naar GHCR + deploy** uitvoert naar de juiste omgeving. Inloggen op GHCR doe je met de automatische `GITHUB_TOKEN` (`permissions: packages: write`), niet met een eigen token.
 - Een falende build/deploy moet zichtbaar falen in GitHub Actions.
 - **Zuinig met Actions-minuten** — de minuten worden gedeeld door alle studenten van de organisatie:
   - trigger enkel op `main` en gebruik `paths:`- (of `paths-ignore:`-)filters (bv. enkel de backend bouwen als `backend/**` wijzigt);
@@ -184,7 +184,7 @@ Bij elke indiening krijg je onder **Releases** een overzicht. Deze controles zij
 | Secrets management | 8% | • Geen enkele gevoelige waarde hardgecodeerd of gecommit<br>• Secrets correct gebruikt in deployments en CI/CD |
 | Helm chart & omgevingen | 12% | • Eén herbruikbare chart, verschillen enkel in values-bestanden<br>• Test én productie beide werkend |
 | HTTPS & externe toegang | 8% | • HTTPS zonder browserwaarschuwing, geen opengezette NodePorts |
-| CI/CD pipeline | 12% | • Push naar `main` → build + deploy zonder manuele tussenkomst<br>• Faalt zichtbaar bij een fout<br>• Juiste omgeving getarget, zuinig met minuten |
+| CI/CD pipeline | 12% | • Push naar `main` → build + push naar GHCR + deploy zonder manuele tussenkomst<br>• Faalt zichtbaar bij een fout<br>• Juiste omgeving getarget, zuinig met minuten |
 | Monitoring | 10% | • Prometheus verzamelt metrics<br>• Leesbaar Grafana-dashboard met kernmetrics |
 | Documentatie (analysedossier) | 15% | • Stappenplan waarmee een derde de deployment kan reproduceren<br>• Commando's met uitleg en screenshots van elke belangrijke stap<br>• Ontwerpkeuzes **gemotiveerd**, niet enkel beschreven |
 | Versiebeheer | 5% | • Regelmatige commits over de projectperiode<br>• Betekenisvolle commit-boodschappen |
