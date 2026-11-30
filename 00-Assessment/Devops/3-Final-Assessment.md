@@ -82,7 +82,7 @@ Volg onderstaande stappen in volgorde. Elke stap bouwt verder op de vorige.
 
 ### Stap 3 — Deploy je applicatie naar het cluster
 
-- Gebruik je Docker images uit PE1 en een officiële database-image.
+- Gebruik je Docker images uit PE1 en een officiële database-image. Images uit je pipeline push je bij voorkeur naar **GHCR** (`ghcr.io`, zie [Les 9](../../09-CI-CD/)); Docker Hub mag ook.
 - Bouw verder op je manifests uit PE2.
 - Test dat de drie services in de cloud met elkaar communiceren.
 
@@ -123,7 +123,7 @@ In beide gevallen: geen rechtstreeks opengezette NodePorts, en de applicatie is 
 - Bouw een GitHub Actions workflow (`.github/workflows/deploy.yml`) die bij een push naar `main` automatisch **build + push + deploy** uitvoert naar de juiste omgeving.
 - Een falende build/deploy moet zichtbaar falen in GitHub Actions.
 - **Zuinig met Actions-minuten** — de minuten worden gedeeld door alle studenten van de organisatie:
-  - trigger enkel op `main` en gebruik `paths:`-filters (bv. enkel de backend bouwen als `backend/**` wijzigt);
+  - trigger enkel op `main` en gebruik `paths:`- (of `paths-ignore:`-)filters (bv. enkel de backend bouwen als `backend/**` wijzigt);
   - gebruik build-caching (`cache-from`/`cache-to: type=gha`);
   - zet `timeout-minutes` op je jobs.
 
@@ -164,12 +164,12 @@ Bij elke indiening krijg je onder **Releases** een overzicht. Deze controles zij
 
 | Controle | Wat |
 |---|---|
-| F-R0: project.yaml ingevuld | `naam`, `studentennummer`, `github`, `dockerhub` en `live_url` ingevuld |
+| F-R0: project.yaml ingevuld | `naam`, `studentennummer`, `github` en `live_url` ingevuld |
 | F-R1: Helm chart geldig | `helm lint` en `helm template` met `values-test.yaml` én `values-prod.yaml`, gevalideerd met `kubeconform`; naast `nodeinfo` minstens 3 workloads |
 | F-R2: Schaalbaarheid geconfigureerd | productie: elke Deployment behalve de database ≥ 2 replicas (of via HPA) en `topologySpreadConstraints`, minstens één HPA |
 | F-R3: Resources en probes | `requests`/`limits` en `readinessProbe` op elke container |
 | F-R4: Geen gecommitte secrets | `gitleaks` over de volledige Git-geschiedenis, geen `*.tfstate` in de repository |
-| F-R5: CI/CD aanwezig | workflow met trigger op `main`, `paths`-filter, `timeout-minutes` op elke job, een image-build en `helm upgrade --install` |
+| F-R5: CI/CD aanwezig | workflow met trigger op `main`, `paths`- of `paths-ignore`-filter, `timeout-minutes` op elke job, een image-build en `helm upgrade --install` |
 | F-R6: Live via HTTPS | `live_url` antwoordt met HTTP 200 over HTTPS met geldig certificaat |
 | F-R7: Multi-node | `live_url/nodeinfo` toont minstens **3 verschillende nodes** |
 | F-R8: Analysedossier volledig | alle koppen uit de template en minstens 8 screenshots die in de repository staan |

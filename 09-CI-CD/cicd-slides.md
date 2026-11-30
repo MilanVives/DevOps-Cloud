@@ -161,7 +161,7 @@ on:
     - cron: "0 3 * * 1"       # elke maandag om 3:00 (UTC)
 ```
 
-`paths:` is **verplicht** in de eindopdracht: een README aanpassen mag geen deploy starten
+Een paths-filter (`paths:` of `paths-ignore:`) is **verplicht** in de eindopdracht: een README aanpassen mag geen deploy starten
 
 ---
 
@@ -766,7 +766,7 @@ Stappen en commando's: [project-pipeline/README.md](project-pipeline/README.md)
 | Eis | In de pipeline |
 |---|---|
 | trigger op `main` | `on.push.branches: [main]` |
-| `paths`-filter | `paths: ["frontend/**", ...]` |
+| `paths`-filter | `paths: [...]` of `paths-ignore: [...]` |
 | `timeout-minutes` op **elke** job | 15 / 10 / 10 |
 | een image-build | `docker/build-push-action` |
 | `helm upgrade --install` | in beide deploy-jobs |
@@ -882,10 +882,10 @@ on:
       - "frontend/**"
       - "backend/**"
       - "helm/**"
-    paths-ignore:                    # of omgekeerd: dit nooit
-      - "**.md"
-      - "docs/**"
+    # paths-ignore: ["**.md", "docs/**"]   # of omgekeerd: alles behalve dit
 ```
+
+`paths` en `paths-ignore` samen op één event mag **niet**: kies er één
 
 Commit-boodschap met **`[skip ci]`** → geen enkele workflow start voor die push
 
