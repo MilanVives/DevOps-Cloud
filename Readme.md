@@ -190,14 +190,15 @@ Dit vak wordt gebruikt voor twee klasgroepen, elk met hun eigen evaluatie:
 
 ## [Les 11 – Security & DevSecOps](11-Security-and-Devops/)
 
-- [Security & DevSecOps](11-Security-and-Devops/security-devops.md) - Container security, vulnerability scanning, Kubernetes security, Policy as Code
+- [Security & DevSecOps](11-Security-and-Devops/security-devops.md) - Geheimen buiten git en gitleaks, veilige images en Trivy, securityContext en Pod Security, RBAC, de pipeline beveiligen, checklist voor de eindopdracht
+- [Slides](11-Security-and-Devops/security-slides.md) - Marp-slidedeck versie voor in de les
 - **Onderwerpen:**
-  - Container security best practices
-  - Image vulnerability scanning (Trivy, Snyk)
-  - Kubernetes security: RBAC, PodSecurityPolicies
-  - Policy as Code met Open Policy Agent (OPA)
-  - Secrets management en encryption
-  - Security monitoring en compliance automation
+  - DevSecOps, shift left en least privilege
+  - Geheimen: `.gitignore`, Kubernetes Secrets (base64 is geen versleuteling), GitHub Actions secrets
+  - gitleaks over de volledige Git-geschiedenis, wat te doen bij een lek
+  - Veilige Dockerfile, images en YAML scannen met Trivy, resultaten beoordelen
+  - `securityContext` en Pod Security Admission
+  - RBAC: een deployer met enkel rechten in één namespace, `kubectl auth can-i`
 
 ## [Les 12 – Advanced Monitoring & Observability](12-Monitoring/)
 

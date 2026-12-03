@@ -1,0 +1,10 @@
+# Wat niet in de image hoort: geheimen, git, lokale modules.
+.env
+.env.*
+*.pem
+*.key
+.git
+node_modules
+npm-debug.log
+Dockerfile
+.dockerignore

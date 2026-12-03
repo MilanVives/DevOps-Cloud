@@ -1,0 +1,49 @@
+# De PetShelter-backend met een securityContext die voldoet aan Pod Security "restricted".
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: backend }
+  template:
+    metadata:
+      labels: { app: backend }
+    spec:
+      automountServiceAccountToken: false    # de backend praat niet met de Kubernetes API
+      securityContext:                       # voor de hele pod
+        runAsNonRoot: true                   # weigert te starten als de image als root draait
+        runAsUser: 1000                      # de gebruiker "node"
+        seccompProfile:
+          type: RuntimeDefault               # blokkeert gevaarlijke systeemaanroepen
+      containers:
+        - name: backend
+          image: docker.io/dimilan/pet-shelter-backend:latest
+          ports:
+            - containerPort: 5000
+          env:
+            - name: MONGO_HOST
+              value: database
+            - name: MONGO_USERNAME
+              valueFrom:
+                secretKeyRef: { name: db-credentials, key: DB_USER }
+            - name: MONGO_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: db-credentials, key: DB_PASSWORD }
+          securityContext:                   # voor deze container
+            allowPrivilegeEscalation: false  # geen sudo/setuid
+            readOnlyRootFilesystem: true     # niemand kan bestanden in de container wijzigen
+            capabilities:
+              drop: ["ALL"]                  # geen extra Linux-rechten
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp                # wel een schrijfbare /tmp
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 200m, memory: 256Mi }
+          readinessProbe:
+            httpGet: { path: /health, port: 5000 }
+      volumes:
+        - name: tmp
+          emptyDir: {}

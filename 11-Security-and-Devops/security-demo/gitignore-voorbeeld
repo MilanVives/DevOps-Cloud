@@ -1,0 +1,13 @@
+# Voorbeeld-.gitignore voor je project: wat NOOIT in git mag.
+.env
+.env.*
+*.pem
+*.key
+kubeconfig*
+*.kubeconfig
+# Terraform/OpenTofu: state bevat wachtwoorden en sleutels in platte tekst
+*.tfstate
+*.tfstate.*
+.terraform/
+# tfvars enkel als er geheimen in staan (API-tokens): die geef je beter mee via TF_VAR_...
+secret.tfvars

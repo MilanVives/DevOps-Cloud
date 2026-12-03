@@ -1,0 +1,41 @@
+# Een ServiceAccount voor je CI/CD-pipeline die enkel in de namespace "prod" mag deployen,
+# in plaats van een cluster-admin-kubeconfig in GitHub.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: deployer
+  namespace: prod
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role                        # Role = rechten binnen één namespace
+metadata:
+  name: deployer
+  namespace: prod
+rules:
+  # Enkel de objecten die je chart aanmaakt. Helm bewaart zijn releases ook als Secrets.
+  - apiGroups: [""]
+    resources: ["pods", "services", "configmaps", "secrets", "persistentvolumeclaims", "serviceaccounts"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "statefulsets", "replicasets"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: ["autoscaling"]
+    resources: ["horizontalpodautoscalers"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses", "networkpolicies"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding                 # koppelt de Role aan de ServiceAccount
+metadata:
+  name: deployer
+  namespace: prod
+subjects:
+  - kind: ServiceAccount
+    name: deployer
+    namespace: prod
+roleRef:
+  kind: Role
+  name: deployer
+  apiGroup: rbac.authorization.k8s.io

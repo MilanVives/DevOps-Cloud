@@ -1,0 +1,8 @@
+# gitleaks-configuratie voor deze cursusrepository.
+# De standaardregels blijven gelden; enkel de lesnotities over gitleaks bevatten bewust nep-tokens als voorbeeld.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Lesmateriaal met nep-tokens (Les 11)"
+paths = ['''11-Security-and-Devops/.*\.md''']
