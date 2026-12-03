@@ -1,0 +1,10 @@
+# Enkel nog versleuteld verkeer met een geldig certificaat (mTLS) in deze namespace.
+# Een pod zonder sidecar kan de services hier niet meer bereiken.
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: default
+spec:
+  mtls:
+    mode: STRICT

@@ -178,14 +178,15 @@ Dit vak wordt gebruikt voor twee klasgroepen, elk met hun eigen evaluatie:
 
 ## [Les 10 – Service Mesh & Microservices](10-Service-Mesh-and-Microservices/)
 
-- [Service Mesh Tutorial](10-Service-Mesh-and-Microservices/service-mesh.md) - Advanced microservices communication
+- [Service Mesh & Microservices](10-Service-Mesh-and-Microservices/service-mesh.md) - Monoliet vs microservices, Services en DNS, NetworkPolicy, wat een service mesh is en wanneer je hem (niet) gebruikt, demo met Istio op Minikube
+- [Slides](10-Service-Mesh-and-Microservices/service-mesh-slides.md) - Marp-slidedeck versie voor in de les
 - **Onderwerpen:**
-  - Service mesh architectuur en use cases
-  - Istio: traffic management, security, observability
-  - Linkerd als lightweight alternatief  
-  - Service-to-service communication patronen
-  - Circuit breakers en resilience patterns
-  - Microservices observability en debugging
+  - Monoliet vs microservices: voor- en nadelen
+  - Service discovery met Services en DNS (één chart in test en prod)
+  - NetworkPolicy: wie mag met wie praten
+  - Service mesh: sidecar-proxy, data plane en control plane, ingress vs mesh
+  - Istio en Linkerd, wat een mesh kost
+  - Demo: mTLS, AuthorizationPolicy, retries en timeouts, Kiali
 
 ## [Les 11 – Security & DevSecOps](11-Security-and-Devops/)
 
@@ -211,16 +212,17 @@ Dit vak wordt gebruikt voor twee klasgroepen, elk met hun eigen evaluatie:
   - Application Performance Monitoring (APM)
   - SLA/SLO/SLI definitie en monitoring
 
-## [Les 13 – Performance & Scalability](13-Scalability/)
+## [Les 13 – Schaalbaarheid](13-Scalability/)
 
-- [Performance & Scalability](13-Scalability/performance-scalability.md) - Auto-scaling, load testing, capacity planning, disaster recovery
+- [Schaalbaarheid](13-Scalability/performance-scalability.md) - Replicas, spreiden over nodes, requests en metrics-server, HorizontalPodAutoscaler (ook in Helm), belasten met hey en k6, checklist voor de eindopdracht
+- [Slides](13-Scalability/scalability-slides.md) - Marp-slidedeck versie voor in de les
 - **Onderwerpen:**
-  - Kubernetes auto-scaling: HPA, VPA, Cluster Autoscaler
-  - Load testing strategieën (K6, Artillery)
-  - Performance optimization technieken
-  - Resource management en capacity planning
-  - Multi-cloud en hybrid cloud strategieën
-  - Disaster recovery en business continuity planning
+  - Verticaal vs horizontaal schalen, stateless services
+  - `topologySpreadConstraints`: replicas over nodes verspreiden
+  - Requests, limits en de metrics-server
+  - HorizontalPodAutoscaler: demo en integratie in je Helm chart
+  - Loadtesten met `hey` en `k6`
+  - Fouten zoeken (`<unknown>`, `Pending`, alles op één node)
 
 ## [Les 14 – Cloudflare](14-Cloudflare/) *[Komt binnenkort]*
 

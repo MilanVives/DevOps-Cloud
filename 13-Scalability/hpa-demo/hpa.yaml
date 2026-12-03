@@ -1,0 +1,18 @@
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: php-apache
+spec:
+  scaleTargetRef:            # wat schaal je?
+    apiVersion: apps/v1
+    kind: Deployment
+    name: php-apache
+  minReplicas: 2             # nooit minder (ook 's nachts niet)
+  maxReplicas: 6             # nooit meer (beschermt je cluster en je budget)
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50   # doel: gemiddeld 50% van de CPU-request

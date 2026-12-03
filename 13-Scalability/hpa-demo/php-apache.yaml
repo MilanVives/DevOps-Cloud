@@ -1,0 +1,50 @@
+# Demo-app voor de HPA: elke request rekent even, dus meer requests = meer CPU.
+# Image uit de officiële Kubernetes-documentatie (HorizontalPodAutoscaler Walkthrough).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: php-apache
+spec:
+  # Geen "replicas:" hier: de HPA beslist hoeveel pods er draaien.
+  selector:
+    matchLabels:
+      app: php-apache
+  template:
+    metadata:
+      labels:
+        app: php-apache
+    spec:
+      # Verspreid de pods over de nodes: maximaal 1 pod verschil tussen twee nodes.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: php-apache
+      containers:
+        - name: php-apache
+          image: registry.k8s.io/hpa-example
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 200m        # de HPA rekent in % van dit getal
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: php-apache
+spec:
+  selector:
+    app: php-apache
+  ports:
+    - port: 80

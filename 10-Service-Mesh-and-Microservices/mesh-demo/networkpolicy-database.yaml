@@ -1,0 +1,20 @@
+# Zonder service mesh: enkel pods met label app=backend mogen de database bereiken (poort 27017).
+# Werkt enkel als je netwerkplugin NetworkPolicies afdwingt (Calico, Cilium, k3s, ...).
+# Op Minikube: minikube start --cni=calico
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: database-only-backend
+spec:
+  podSelector:
+    matchLabels:
+      app: database
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: backend
+      ports:
+        - port: 27017

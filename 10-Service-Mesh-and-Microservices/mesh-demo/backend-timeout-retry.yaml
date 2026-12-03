@@ -1,0 +1,17 @@
+# Retries en een timeout voor elke request naar de backend, zonder één regel code te wijzigen.
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: backend
+spec:
+  hosts:
+    - backend
+  http:
+    - route:
+        - destination:
+            host: backend
+      timeout: 5s               # nooit langer dan 5 s wachten
+      retries:
+        attempts: 3             # bij een fout tot 3 keer opnieuw proberen
+        perTryTimeout: 2s
+        retryOn: 5xx,connect-failure

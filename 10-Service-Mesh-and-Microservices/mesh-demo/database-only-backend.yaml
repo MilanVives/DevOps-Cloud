@@ -1,0 +1,16 @@
+# Enkel de backend mag met de database praten. Alle andere pods worden geweigerd.
+# "principals" = de identiteit uit het mTLS-certificaat: namespace + ServiceAccount.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: database-only-backend
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: database
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals: ["cluster.local/ns/default/sa/backend"]
